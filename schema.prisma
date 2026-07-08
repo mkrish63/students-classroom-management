@@ -1,0 +1,122 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      String   @default("teacher")
+  school    String?
+  color     String?
+  createdAt DateTime @default(now())
+}
+
+model Course {
+  id          String   @id @default(uuid())
+  classroomId String?  @unique
+  name        String
+  section     String?
+  room        String?
+  description String?
+  teacher     String?
+  teacherId   String
+  color       String?
+  code        String?  @unique
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  
+  studentEnrollments StudentCourse[]
+}
+
+model Student {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  roll      String?
+  color     String?
+  createdAt DateTime @default(now())
+  
+  courseEnrollments StudentCourse[]
+}
+
+model StudentCourse {
+  studentId String
+  courseId  String
+  student   Student @relation(fields: [studentId], references: [id])
+  course    Course  @relation(fields: [courseId], references: [id])
+  @@id([studentId, courseId])
+}
+
+model Teacher {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  subject   String?
+  color     String?
+  createdAt DateTime @default(now())
+}
+
+model Assignment {
+  id          String    @id @default(uuid())
+  title       String
+  description String?
+  dueDate     DateTime?
+  points      Int       @default(0)
+  type        String    @default("assignment")
+  status      String    @default("assigned")
+  courseId    String
+  courseName  String?
+  createdAt   DateTime  @default(now())
+}
+
+model Post {
+  id          String    @id @default(uuid())
+  courseId    String
+  author      String
+  authorId    String
+  authorColor String?
+  text        String
+  files       String?   @default("[]")
+  createdAt   DateTime  @default(now())
+  comments    Comment[]
+}
+
+model Comment {
+  id          String   @id @default(uuid())
+  postId      String
+  author      String
+  authorId    String
+  authorColor String?
+  text        String
+  createdAt   DateTime @default(now())
+  post        Post     @relation(fields: [postId], references: [id])
+}
+
+model Syllabus {
+  id        String   @id @default(uuid())
+  courseId  String   @unique
+  weeks     Json?    @default("[]")
+  document  String?
+  createdAt DateTime @default(now())
+}
+
+model Upload {
+  id           String   @id @default(uuid())
+  originalName String
+  savedAs      String
+  size         Int
+  mimetype     String?
+  path         String
+  uploadedBy   String
+  courseId     String
+  context      String   @default("other")
+  driveFileId  String?
+  createdAt    DateTime @default(now())
+}
